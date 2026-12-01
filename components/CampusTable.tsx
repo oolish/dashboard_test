@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { startTransition, useMemo, useState } from "react";
 import type { Kpi } from "@/lib/kpi";
 import type { Severity } from "@/lib/anomaly";
 import { achColor, eok, mil, num, pct, sevStyle, signedMil, signedNum } from "@/lib/format";
@@ -71,15 +71,15 @@ export function CampusTable({ rows, ym, ytd, initialCampus }: {
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <span className="font-semibold text-slate-500">점포</span>
         {([["all", "전체"], ["same", "기존 20곳"], ["new", "신규(위례)"]] as const).map(([v, l]) => (
-          <button key={v} onClick={() => setStore(v)}
+          <button key={v} onClick={() => startTransition(() => setStore(v))}
             className={`rounded-full border px-3 py-1 ${store === v ? "border-navy bg-navy text-white" : "border-slate-300 bg-white text-slate-600"}`}>{l}</button>
         ))}
         <span className="ml-2 font-semibold text-slate-500">지역</span>
         {["서울", "경기", "인천"].map((r) => (
-          <button key={r} onClick={() => setRegion((c) => (c === r ? null : r))}
+          <button key={r} onClick={() => startTransition(() => setRegion((c) => (c === r ? null : r)))}
             className={`rounded-full border px-3 py-1 ${region === r ? "border-navy bg-navy text-white" : "border-slate-300 bg-white text-slate-600"}`}>{r}</button>
         ))}
-        <button onClick={() => setAlertsOnly((v) => !v)}
+        <button onClick={() => startTransition(() => setAlertsOnly((v) => !v))}
           className={`ml-2 rounded-full border px-3 py-1 ${alertsOnly ? "border-red-700 bg-red-700 text-white" : "border-slate-300 bg-white text-slate-600"}`}>이상치만</button>
         <span className="ml-auto text-slate-500">컬럼 제목 클릭 = 정렬 · 행 클릭 = 우측 손익 드로어</span>
       </div>

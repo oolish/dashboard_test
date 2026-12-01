@@ -1,25 +1,40 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BudgetRow, CampusDef, Dataset, EnrRow, PlRow, ProgRow, generate } from "@/lib/seed/generate";
 
-/** Supabase 테이블에서 Dataset을 복원한다 (RLS: 로그인한 사용자만 읽기). */
-async function fetchAll<T>(sb: SupabaseClient, table: string, order: string): Promise<T[]> {
-  const out: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await sb.from(table).select("*").order(order).range(from, from + 999);
-    if (error) throw new Error(`${table}: ${error.message}`);
-    out.push(...(data as T[]));
-    if (!data || data.length < 1000) break;
+const PAGE = 1000;
+let brandAnchors: Pick<Dataset, "brandRevenueTarget" | "brandStudentsPath"> | null = null;
+const anchors = () => {
+  if (!brandAnchors) {
+    const d = generate();
+    brandAnchors = { brandRevenueTarget: d.brandRevenueTarget, brandStudentsPath: d.brandStudentsPath };
   }
-  return out;
+  return brandAnchors;
+};
+
+/** Supabase 테이블에서 Dataset을 복원한다. 페이지를 병렬로 읽어 왕복을 줄인다. */
+async function fetchAll<T>(sb: SupabaseClient, table: string): Promise<T[]> {
+  const { count, error: cErr } = await sb.from(table).select("*", { count: "exact", head: true });
+  if (cErr) throw new Error(`${table}: ${cErr.message}`);
+  const n = count ?? 0;
+  if (!n) return [];
+  const pages = Math.ceil(n / PAGE);
+  const chunks = await Promise.all(Array.from({ length: pages }, (_, i) => {
+    const from = i * PAGE;
+    return sb.from(table).select("*").range(from, from + PAGE - 1).then(({ data, error }) => {
+      if (error) throw new Error(`${table}: ${error.message}`);
+      return (data ?? []) as T[];
+    });
+  }));
+  return chunks.flat();
 }
 
 export async function loadFromSupabase(sb: SupabaseClient): Promise<Dataset> {
   const [camp, plRaw, budRaw, enrRaw, progRaw] = await Promise.all([
-    fetchAll<Record<string, string | number>>(sb, "dim_campus", "campus_id"),
-    fetchAll<{ campus_id: string; ym: string; account_code: string; amount: number }>(sb, "fact_pl", "ym"),
-    fetchAll<{ campus_id: string; ym: string; account_code: string; amount: number }>(sb, "fact_budget", "ym"),
-    fetchAll<{ campus_id: string; ym: string; students_end: number; new_students: number; withdrawals: number }>(sb, "fact_enrollment", "ym"),
-    fetchAll<{ campus_id: string; ym: string; program_id: string; seats: number; revenue: number }>(sb, "fact_program_revenue", "ym"),
+    fetchAll<Record<string, string | number>>(sb, "dim_campus"),
+    fetchAll<{ campus_id: string; ym: string; account_code: string; amount: number }>(sb, "fact_pl"),
+    fetchAll<{ campus_id: string; ym: string; account_code: string; amount: number }>(sb, "fact_budget"),
+    fetchAll<{ campus_id: string; ym: string; students_end: number; new_students: number; withdrawals: number }>(sb, "fact_enrollment"),
+    fetchAll<{ campus_id: string; ym: string; program_id: string; seats: number; revenue: number }>(sb, "fact_program_revenue"),
   ]);
   if (!camp.length) throw new Error("DB가 비어 있습니다. `npm run seed`로 데이터를 적재하세요.");
   const campuses: CampusDef[] = camp.map((c) => ({
@@ -62,7 +77,7 @@ export async function loadFromSupabase(sb: SupabaseClient): Promise<Dataset> {
   const pl = [...plMap.values()];
   const months = [...new Set([...enr.map((e) => e.ym), ...Array.from(budMap.keys()).map((k) => k.split("|")[1])])].sort();
   const actual = [...new Set(pl.map((p) => p.ym))].sort();
-  const ref = generate(); // 검증용 브랜드 목표값(고정 앵커)만 사용
+  const ref = anchors();
   return {
     campuses, months, actualMonths: actual, budgetMonths: months.filter((m) => m >= "2025-01"),
     pl, budget: [...budMap.values()], enr, prog,

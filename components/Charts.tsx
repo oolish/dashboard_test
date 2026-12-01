@@ -1,18 +1,19 @@
 "use client";
+import { memo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis, Cell } from "recharts";
 
 const NAVY = "#14284b";
 const tip = { contentStyle: { fontSize: 12, borderRadius: 6, borderColor: "#cbd5e1" } };
 
-export function Spark({ data, color = NAVY }: { data: number[]; color?: string }) {
+export const Spark = memo(function Spark({ data, color = NAVY }: { data: number[]; color?: string }) {
   return (
     <div className="h-8 w-full">
       <ResponsiveContainer><LineChart data={data.map((v, i) => ({ i, v }))}><Line type="monotone" dataKey="v" stroke={color} strokeWidth={1.5} dot={false} isAnimationActive={false} /></LineChart></ResponsiveContainer>
     </div>
   );
-}
+});
 
-export function RevenueCombo({ data, activeYm, onYm }: {
+export const RevenueCombo = memo(function RevenueCombo({ data, activeYm, onYm }: {
   data: { ym: string; actual?: number; budget?: number; prior?: number }[];
   activeYm?: string;
   onYm?: (ym: string) => void;
@@ -35,19 +36,18 @@ export function RevenueCombo({ data, activeYm, onYm }: {
       </ResponsiveContainer>
     </div>
   );
-}
+});
 
 export type CampusBarItem = { id: string; name: string; v: number; sub?: string };
 
 /** 캠퍼스 가로 막대 (목표 달성률 % / 목표 대비 차이 백만원 / 순증 명 / 가동률 % 전환용) */
-export function CampusRankBars({ data, mode, selected, hovered, onSelect, onHover }: {
+export const CampusRankBars = memo(function CampusRankBars({ data, mode, selected, onSelect }: {
   data: CampusBarItem[];
   mode: "ach" | "var" | "net" | "util";
   selected?: string | null;
-  hovered?: string | null;
   onSelect?: (id: string) => void;
-  onHover?: (id: string | null) => void;
 }) {
+  const [hovered, setHovered] = useState<string | null>(null);
   const cfg = {
     ach: { domain: [80, 120] as [number, number], unit: "%", ref: 100, label: "목표 달성률", fmt: (v: number) => `${v.toFixed(1)}%`, color: (v: number) => (v >= 100 ? "#16a34a" : v >= 95 ? "#ca8a04" : "#dc2626") },
     var: { domain: ["auto", "auto"] as ["auto", "auto"], unit: "백만", ref: 0, label: "목표 대비 차이", fmt: (v: number) => `${v >= 0 ? "+" : ""}${Math.round(v).toLocaleString("ko-KR")}백만`, color: (v: number) => (v >= 0 ? "#16a34a" : "#dc2626") },
@@ -58,7 +58,7 @@ export function CampusRankBars({ data, mode, selected, hovered, onSelect, onHove
     <div style={{ height: Math.max(260, data.length * 22) }}>
       <ResponsiveContainer>
         <BarChart data={data} layout="vertical" margin={{ left: 36, right: 12 }}
-          onMouseLeave={() => onHover?.(null)}
+          onMouseLeave={() => setHovered(null)}
           onClick={(s) => {
             const id = (s as { activePayload?: { payload?: { id?: string } }[] } | null)?.activePayload?.[0]?.payload?.id;
             if (id && onSelect) onSelect(id);
@@ -72,7 +72,7 @@ export function CampusRankBars({ data, mode, selected, hovered, onSelect, onHove
           }} />
           <ReferenceLine x={cfg.ref} stroke="#334155" strokeDasharray={mode === "util" ? "4 3" : undefined} />
           <Bar dataKey="v" name={cfg.label} cursor={onSelect ? "pointer" : undefined} isAnimationActive={false}
-            onMouseEnter={(d) => { const id = (d as unknown as { id?: string })?.id; if (id) onHover?.(id); }}>
+            onMouseEnter={(d) => { const id = (d as unknown as { id?: string })?.id; if (id) setHovered(id); }}>
             {data.map((d, i) => {
               const active = selected === d.id || hovered === d.id;
               const dim = (selected && d.id !== selected) || (!selected && hovered && d.id !== hovered);
@@ -83,20 +83,21 @@ export function CampusRankBars({ data, mode, selected, hovered, onSelect, onHove
       </ResponsiveContainer>
     </div>
   );
-}
+});
 
 export type ScatterPoint = { id: string; name: string; x: number; y: number; rev: number; isNew: boolean };
 
-export function QuadrantScatter({ data, xLabel, yLabel, xRef, yRef, selected, hovered, onSelect, onHover }: {
+export const QuadrantScatter = memo(function QuadrantScatter({ data, xLabel, yLabel, xRef, yRef, selected, onSelect }: {
   data: ScatterPoint[];
   xLabel: string; yLabel: string; xRef: number; yRef: number;
-  selected?: string | null; hovered?: string | null;
-  onSelect?: (id: string) => void; onHover?: (id: string | null) => void;
+  selected?: string | null;
+  onSelect?: (id: string) => void;
 }) {
+  const [hovered, setHovered] = useState<string | null>(null);
   return (
     <div className="h-72">
       <ResponsiveContainer>
-        <ScatterChart margin={{ left: 8, right: 12, top: 8, bottom: 4 }} onMouseLeave={() => onHover?.(null)}>
+        <ScatterChart margin={{ left: 8, right: 12, top: 8, bottom: 4 }} onMouseLeave={() => setHovered(null)}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis type="number" dataKey="x" name={xLabel} unit="%" tick={{ fontSize: 11 }} domain={["auto", "auto"]} />
           <YAxis type="number" dataKey="y" name={yLabel} unit="%" tick={{ fontSize: 11 }} domain={["auto", "auto"]} />
@@ -116,7 +117,7 @@ export function QuadrantScatter({ data, xLabel, yLabel, xRef, yRef, selected, ho
             );
           }} />
           <Scatter data={data} cursor="pointer" isAnimationActive={false}
-            onMouseEnter={(p) => { const id = (p as { id?: string }).id; if (id) onHover?.(id); }}
+            onMouseEnter={(p) => { const id = (p as { id?: string }).id; if (id) setHovered(id); }}
             onClick={(p) => { const id = (p as { id?: string }).id; if (id && onSelect) onSelect(id); }}>
             {data.map((d) => {
               const active = d.id === selected || d.id === hovered;
@@ -129,9 +130,9 @@ export function QuadrantScatter({ data, xLabel, yLabel, xRef, yRef, selected, ho
       </ResponsiveContainer>
     </div>
   );
-}
+});
 
-export function Bridge({ prev, nw, wd, end }: { prev: number; nw: number; wd: number; end: number }) {
+export const Bridge = memo(function Bridge({ prev, nw, wd, end }: { prev: number; nw: number; wd: number; end: number }) {
   const data = [
     { name: "전월말", base: 0, v: prev, c: NAVY },
     { name: "+신규", base: prev, v: nw, c: "#16a34a" },
@@ -153,9 +154,9 @@ export function Bridge({ prev, nw, wd, end }: { prev: number; nw: number; wd: nu
       </ResponsiveContainer>
     </div>
   );
-}
+});
 
-export function Trend({ data, unit, color = NAVY }: { data: { ym: string; v: number }[]; unit: string; color?: string }) {
+export const Trend = memo(function Trend({ data, unit, color = NAVY }: { data: { ym: string; v: number }[]; unit: string; color?: string }) {
   return (
     <div className="h-44">
       <ResponsiveContainer>
@@ -169,9 +170,9 @@ export function Trend({ data, unit, color = NAVY }: { data: { ym: string; v: num
       </ResponsiveContainer>
     </div>
   );
-}
+});
 
-export function ProgramStack({ data, keys, colors }: { data: Record<string, number | string>[]; keys: string[]; colors: string[] }) {
+export const ProgramStack = memo(function ProgramStack({ data, keys, colors }: { data: Record<string, number | string>[]; keys: string[]; colors: string[] }) {
   return (
     <div className="h-80">
       <ResponsiveContainer>
@@ -186,4 +187,4 @@ export function ProgramStack({ data, keys, colors }: { data: Record<string, numb
       </ResponsiveContainer>
     </div>
   );
-}
+});
