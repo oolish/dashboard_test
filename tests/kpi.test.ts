@@ -21,8 +21,13 @@ describe("KPI", () => {
     const parts = ids.map((id) => aggKpi(ds, [id], ["2026-10"])).filter((x): x is NonNullable<typeof x> => !!x);
     const c = combineKpi(parts)!;
     expect(c.revenue).toBeCloseTo(brand.revenue, 0);
+    expect(c.revenueVariance).toBeCloseTo(brand.revenueVariance!, 0);
     expect(c.achievement).toBeCloseTo(brand.achievement!, 8);
+    expect(c.contributionMargin).toBeCloseTo(brand.contributionMargin!, 8);
     expect(c.opMargin).toBeCloseTo(brand.opMargin!, 8);
+    expect(c.netStudents).toBe(brand.netStudents);
+    expect(c.capacity).toBe(brand.capacity);
+    expect(c.utilization).toBeCloseTo(brand.utilization!, 8);
     expect(c.withdrawalRate).toBeCloseTo(brand.withdrawalRate!, 8);
   });
 });

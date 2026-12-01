@@ -5,11 +5,11 @@ export function templateReport(i: ReportInput): string {
   const lines: string[] = [];
   lines.push(`> 이 보고서는 가상 데이터 기반이며, API 키가 없어 **로컬 템플릿**으로 만든 초안입니다 (AI 미사용).`, "");
   lines.push("## 핵심 요약 (3줄)");
-  lines.push(`- ${i.ym} 매출은 ${b.revenue_eok}억원으로 예산 ${b.revenue_budget_eok}억원 대비 ${b.achievement_pct}%입니다.`);
+  lines.push(`- ${i.ym} 매출은 ${b.revenue_eok}억원으로 매출 목표 ${b.revenue_budget_eok}억원 대비 ${b.achievement_pct}%입니다.`);
   lines.push(`- 영업이익률은 ${b.op_margin_pct}%이고, 월말 재원생은 ${b.students_end}명입니다.`);
   lines.push(`- 규칙 기반 이상치는 ${i.anomalies.length}건입니다.`, "");
   lines.push("## 매출·이익");
-  lines.push(`- 매출 ${b.revenue_eok}억원, 예산 달성률 ${b.achievement_pct}%${b.revenue_yoy_pct != null ? `, 전년 동월 대비 ${b.revenue_yoy_pct}%` : ""}.`);
+  lines.push(`- 매출 ${b.revenue_eok}억원, 매출 목표 달성률 ${b.achievement_pct}%${b.revenue_yoy_pct != null ? `, 전년 동월 대비 ${b.revenue_yoy_pct}%` : ""}.`);
   lines.push(`- 연초 누계 매출 ${y.revenue_eok}억원, 누계 달성률 ${y.achievement_pct}%, 누계 영업이익률 ${y.op_margin_pct}%.`);
   lines.push(`- 강사인건비율 ${b.instructor_ratio_pct}%, 객단가 ${b.arpu_manwon}만원.`, "");
   lines.push("## 재원생");

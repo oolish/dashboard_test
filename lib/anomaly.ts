@@ -32,7 +32,7 @@ export function detectAlerts(ds: Dataset, ym: string): Alert[] {
     if (x.achievement != null && x.achievement < T.achWarn) {
       const pk = aggKpi(ds, [c.id], [prevYm(ym)]);
       const sev: Severity = pk?.achievement != null && pk.achievement < T.achWarn ? "심각" : "경고";
-      rules.push({ id: "R1", sev, text: `예산 달성률 ${p1(x.achievement)}${sev === "심각" ? " (2개월 연속 95% 미만)" : ""}` });
+      rules.push({ id: "R1", sev, text: `매출 목표 달성률 ${p1(x.achievement)}${sev === "심각" ? " (2개월 연속 95% 미만)" : ""}` });
     }
     // R2 / R6
     if (x.withdrawalRate != null) {
@@ -59,7 +59,7 @@ export function detectAlerts(ds: Dataset, ym: string): Alert[] {
     }
     // R5
     if (x.achievement != null && x.achievement >= T.achInfo) {
-      rules.push({ id: "R5", sev: "정보", text: `예산 초과 달성 ${p1(x.achievement)}` });
+      rules.push({ id: "R5", sev: "정보", text: `매출 목표 초과 달성 ${p1(x.achievement)}` });
     }
     if (rules.length) {
       const severity = rules.map((r) => r.sev).sort((a, b) => order[a] - order[b])[0];
