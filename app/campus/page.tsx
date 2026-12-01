@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { getDataset } from "@/lib/data";
-import { SP, parseSp, achColor, sevStyle } from "@/lib/view";
+import { SP, parseSp } from "@/lib/view";
 import { aggKpi, indexOf, ytdMonths, yearAgo } from "@/lib/kpi";
 import { detectAlerts } from "@/lib/anomaly";
-import { eok, mil, num, pct } from "@/lib/format";
+import { achColor, eok, mil, num, pct, sevStyle } from "@/lib/format";
 import { Trend } from "@/components/Charts";
 import { indexOfYm, ymOfIndex } from "@/lib/seed/generate";
 

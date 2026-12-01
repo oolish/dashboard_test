@@ -4,8 +4,7 @@ import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { Kpi } from "@/lib/kpi";
 import { combineKpi } from "@/lib/kpi";
-import { delta, deltaNum, eok, manwon, num, pct } from "@/lib/format";
-import { achColor, sevStyle } from "@/lib/view";
+import { achColor, delta, deltaNum, eok, manwon, num, pct, sevStyle } from "@/lib/format";
 import { AchievementBars, Bridge, MarginScatter, RevenueCombo, Spark } from "@/components/Charts";
 import type { Severity } from "@/lib/anomaly";
 
