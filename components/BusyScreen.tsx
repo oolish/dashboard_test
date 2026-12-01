@@ -14,7 +14,7 @@ export function BusyScreen({ overlay = false }: { overlay?: boolean }) {
     );
   }
   return (
-    <div className="fixed inset-0 z-50 flex cursor-wait items-center justify-center bg-white/80" role="status" aria-live="polite">
+    <div className="fixed inset-0 z-[9999] flex cursor-wait items-center justify-center bg-white/80" role="status" aria-live="polite">
       {inner}
     </div>
   );

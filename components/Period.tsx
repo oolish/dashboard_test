@@ -49,9 +49,11 @@ export function PeriodProvider({ defaultYm, children }: { defaultYm: string; chi
     n.set("ym", nextYm);
     n.set("mode", nextYtd ? "ytd" : "month");
     const url = `${path}?${n.toString()}`;
-    if (path === "/") window.history.replaceState(window.history.state, "", url);
-    else {
-      setPageBusy(true);
+    setPageBusy(true);
+    if (path === "/") {
+      window.history.replaceState(window.history.state, "", url);
+      setPageBusy(false);
+    } else {
       startTransition(() => router.replace(url, { scroll: false }));
     }
   }, [path, router, sp]);

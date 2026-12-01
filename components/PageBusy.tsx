@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useSearchParams } from "next/navigation";
 import { BusyScreen } from "@/components/BusyScreen";
 
@@ -32,8 +33,9 @@ export function PageBusy() {
   const path = usePathname();
   const sp = useSearchParams();
   const on = useSyncExternalStore(subscribe, () => busy, () => false);
+  const qs = sp.toString();
 
-  useEffect(() => { setPageBusy(false); }, [path, sp]);
+  useEffect(() => { setPageBusy(false); }, [path, qs]);
 
   useEffect(() => {
     const nav = (e: MouseEvent) => {
@@ -66,6 +68,6 @@ export function PageBusy() {
     return () => window.clearTimeout(t);
   }, [on]);
 
-  if (!on) return null;
-  return <BusyScreen overlay />;
+  if (!on || typeof document === "undefined") return null;
+  return createPortal(<BusyScreen overlay />, document.body);
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { usePeriod } from "@/components/Period";
+import { setPageBusy } from "@/components/PageBusy";
 
 const TABS = [["/", "요약"], ["/campus", "캠퍼스"], ["/program", "프로그램"], ["/validation", "데이터 검증"], ["/report", "AI 보고서"]];
 
@@ -30,7 +31,7 @@ function NavInner({ defaultYm: _defaultYm }: { defaultYm: string }) {
   return (
     <nav className="w-40 shrink-0 border-r border-slate-200 bg-slate-50 p-3 text-sm">
       {TABS.map(([href, label]) => (
-        <Link key={href} href={`${href}?${qs}`} className={`mb-1 block rounded px-3 py-2 ${path === href ? "bg-navy text-white" : "text-slate-600 hover:bg-slate-200"}`}>{label}</Link>
+        <Link key={href} href={`${href}?${qs}`} onClick={() => { if (path !== href) setPageBusy(true); }} className={`mb-1 block rounded px-3 py-2 ${path === href ? "bg-navy text-white" : "text-slate-600 hover:bg-slate-200"}`}>{label}</Link>
       ))}
     </nav>
   );
