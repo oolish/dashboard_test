@@ -70,6 +70,36 @@ export const brandKpi = (ds: Dataset, ym: string, ytd: boolean) =>
 export const campusKpi = (ds: Dataset, id: string, ym: string, ytd: boolean) =>
   aggKpi(ds, [id], ytd ? ytdMonths(ym, ds) : [ym]);
 
+/** 캠퍼스 KPI를 합쳐 선택 집합의 브랜드 KPI를 만든다 (화면 필터용). 산식은 aggKpi와 같다. */
+export function combineKpi(parts: Kpi[]): Kpi | null {
+  if (!parts.length) return null;
+  const add = (f: (k: Kpi) => number) => parts.reduce((s, k) => s + f(k), 0);
+  const addN = (f: (k: Kpi) => number | null) => {
+    let s = 0, any = false;
+    for (const k of parts) { const v = f(k); if (v != null) { s += v; any = true; } }
+    return any ? s : null;
+  };
+  const revenue = add((k) => k.revenue);
+  const budget = addN((k) => k.revenueBudget);
+  const direct = add((k) => k.direct);
+  const alloc = add((k) => k.alloc);
+  const op = add((k) => k.op);
+  const avg = parts.reduce((s, k) => s + (k.arpu ? k.revenue / k.arpu : 0), 0);
+  const tuition = parts.reduce((s, k) => s + (k.tuitionArpu && k.arpu ? k.tuitionArpu * (k.revenue / k.arpu) : 0), 0);
+  const prev = addN((k) => k.studentsPrev);
+  const wd = add((k) => k.withdrawals);
+  const month = parts.every((k) => k.withdrawalRate != null);
+  return {
+    revenue, revenueBudget: budget, achievement: budget ? revenue / budget : null,
+    direct, alloc, contribution: revenue - direct, contributionMargin: div(revenue - direct, revenue),
+    op, opBudget: addN((k) => k.opBudget), opMargin: div(op, revenue),
+    instructor: add((k) => k.instructor), instructorRatio: div(add((k) => k.instructor), revenue),
+    studentsEnd: add((k) => k.studentsEnd), studentsPrev: prev, newStudents: add((k) => k.newStudents), withdrawals: wd,
+    withdrawalRate: month && prev ? div(wd, prev) : null,
+    arpu: div(revenue, avg), tuitionArpu: div(tuition, avg),
+  };
+}
+
 /** 전년 동월 대비 (2026년 월만 가능) */
 export function yoy(ds: Dataset, ids: string[], ym: string) {
   const cur = aggKpi(ds, ids, [ym]); const old = aggKpi(ds, ids, [yearAgo(ym)]);

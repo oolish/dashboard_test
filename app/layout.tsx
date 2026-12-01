@@ -3,16 +3,12 @@ import type { Metadata } from "next";
 import { Header, Nav } from "@/components/Controls";
 import { DEFAULT_YM, dataMode } from "@/lib/data";
 import { ymOfIndex } from "@/lib/seed/generate";
-import { isPublicView, isSupabase } from "@/lib/supabase/env";
-import { supabaseServer } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "CMS영재관 경영관리 (Demo)", description: "가상 데이터 기반 월마감 경영관리 대시보드" };
 
 const MONTHS = Array.from({ length: 22 }, (_, i) => ymOfIndex(i + 1));
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const loggedIn = !isSupabase() || isPublicView() || !!(await (await supabaseServer()).auth.getUser()).data.user;
-  if (!loggedIn) return <html lang="ko"><body>{children}</body></html>;
   return (
     <html lang="ko">
       <body>

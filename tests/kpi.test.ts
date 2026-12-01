@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generate } from "@/lib/seed/generate";
-import { aggKpi, allCampusIds, brandKpi } from "@/lib/kpi";
+import { aggKpi, allCampusIds, brandKpi, combineKpi } from "@/lib/kpi";
 import { verifyNumbers } from "@/lib/report/verify";
 const ds = generate();
 describe("KPI", () => {
@@ -15,6 +15,16 @@ describe("KPI", () => {
     expect(k.withdrawalRate).toBeCloseTo(k.withdrawals / k.studentsPrev!, 10);
   });
   it("존재하지 않는 기간은 null", () => { expect(aggKpi(ds, ["WIRYE"], ["2026-01"])).toBeNull(); });
+  it("combineKpi는 캠퍼스 합 = 브랜드", () => {
+    const ids = allCampusIds(ds);
+    const brand = aggKpi(ds, ids, ["2026-10"])!;
+    const parts = ids.map((id) => aggKpi(ds, [id], ["2026-10"])).filter((x): x is NonNullable<typeof x> => !!x);
+    const c = combineKpi(parts)!;
+    expect(c.revenue).toBeCloseTo(brand.revenue, 0);
+    expect(c.achievement).toBeCloseTo(brand.achievement!, 8);
+    expect(c.opMargin).toBeCloseTo(brand.opMargin!, 8);
+    expect(c.withdrawalRate).toBeCloseTo(brand.withdrawalRate!, 8);
+  });
 });
 describe("AI 숫자 검증", () => {
   const input = { brand: { revenue_eok: 52.1, students_end: 8010 } };

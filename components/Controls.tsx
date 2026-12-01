@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { logout } from "@/app/login/actions";
 
 const TABS = [["/", "요약"], ["/campus", "캠퍼스"], ["/program", "프로그램"], ["/validation", "데이터 검증"], ["/report", "AI 보고서"]];
 
@@ -22,8 +21,7 @@ function HeaderInner({ months, defaultYm, mode: dataMode }: { months: string[]; 
         ))}
       </div>
       <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800" title="캠퍼스 단위 데이터는 모두 가상입니다. 브랜드 합계는 공시·보도 수치에 맞춰 보정했습니다.">가상 데이터</span>
-      <span className="ml-auto text-xs text-slate-400">{dataMode === "supabase" ? "Supabase 연결" : dataMode === "public" ? "Supabase 연결 · 공개 열람" : "로컬 모드 · Supabase 미연결 (메모리 데이터)"}</span>
-      {dataMode === "supabase" && <form action={logout}><button className="rounded border border-slate-300 px-3 py-1 text-xs text-slate-600">로그아웃</button></form>}
+      <span className="ml-auto text-xs text-slate-400">{dataMode === "public" ? "Supabase 연결 · 공개 열람" : "로컬 모드 · 메모리 데이터"}</span>
     </header>
   );
 }

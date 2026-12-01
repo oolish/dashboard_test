@@ -1,7 +1,7 @@
 export function AboutBox() {
   const th = "text-left align-top pr-3 py-1 font-semibold text-navy whitespace-nowrap";
   return (
-    <details open className="rounded-lg border border-navy/30 bg-navy-light/60 p-4 text-sm leading-relaxed">
+    <details className="rounded-lg border border-navy/30 bg-navy-light/60 p-4 text-sm leading-relaxed">
       <summary className="cursor-pointer text-base font-bold text-navy">이 대시보드는 무엇인가 (면접 설명용 요약)</summary>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         <section>
