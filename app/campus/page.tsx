@@ -52,7 +52,7 @@ export default async function CampusPage({ searchParams }: { searchParams: SP })
       <h1 className="mb-3 text-lg font-bold text-navy">캠퍼스 · {ym} {ytd ? "(YTD)" : "(월)"}</h1>
       <div className="card overflow-x-auto p-0">
         <table className="w-full">
-          <thead><tr>{["캠퍼스", "매출", "달성률", "영업이익", "이익률", "재원생", "퇴원율", "강사인건비율", "상태"].map((h, i) => <th key={h} className={`th ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+          <thead><tr>{["캠퍼스", "매출", "계획 대비", "영업이익", "이익률", "재원생", "퇴원율", "강사인건비율", "상태"].map((h, i) => <th key={h} className={`th ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
           <tbody>
             {rows.map(({ c, k }) => {
               const a = alerts[c.id]; const x = k!;
@@ -73,7 +73,7 @@ export default async function CampusPage({ searchParams }: { searchParams: SP })
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-slate-500">상태는 선택한 월 기준 규칙 결과입니다. 캠퍼스 이름을 누르면 손익계산서와 12개월 추이를 아래에 표시합니다.</p>
+      <p className="mt-2 text-xs text-slate-500">계획 대비는 실제 매출 ÷ 그달 계획입니다. 상태는 선택한 월 기준 규칙 결과입니다. 캠퍼스 이름을 누르면 손익계산서와 12개월 추이를 아래에 표시합니다.</p>
       {detail}
     </div>
   );

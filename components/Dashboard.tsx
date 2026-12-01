@@ -69,12 +69,12 @@ export function Dashboard({ p }: { p: BoardPayload }) {
   const qs = `ym=${p.ym}&mode=${p.ytd ? "ytd" : "month"}`;
 
   const cards = k ? [
-    { t: "매출", v: eok(k.revenue), s: `예산 ${eok(k.revenueBudget)}${yRev != null && !p.ytd ? ` · 전년 ${delta(yRev)}` : ""}`, spark: sparkRev.map((v) => v / 1e8), cls: "" },
-    { t: "예산 달성률", v: pct(k.achievement), s: "95% 미만 경고 · 막대/점을 클릭해 캠퍼스 필터", spark: [], cls: achColor(k.achievement) },
-    { t: "영업이익률", v: pct(k.opMargin), s: `영업이익 ${eok(k.op)}`, spark: [], cls: (k.opMargin ?? 0) < 0 ? "text-red-600" : "" },
+    { t: "매출", v: eok(k.revenue), s: `계획 ${eok(k.revenueBudget)}${yRev != null && !p.ytd ? ` · 전년 ${delta(yRev)}` : ""}`, spark: sparkRev.map((x) => x / 1e8), cls: "" },
+    { t: "계획 대비 매출", v: pct(k.achievement), s: `실제 ${eok(k.revenue)} ÷ 계획 ${eok(k.revenueBudget)} · 100%면 목표 달성`, spark: [], cls: achColor(k.achievement) },
+    { t: "영업이익률", v: pct(k.opMargin), s: `매출에서 비용을 뺀 뒤 남은 비율 · ${eok(k.op)}`, spark: [], cls: (k.opMargin ?? 0) < 0 ? "text-red-600" : "" },
     { t: "재원생", v: `${num(k.studentsEnd)}명`, s: yStu != null ? `전년 동월 ${deltaNum(yStu)}명 (${delta(yStuPct)})` : "전년 비교 없음", spark: [], cls: "" },
-    { t: "객단가", v: manwon(k.arpu), s: `수강료 기준 ${manwon(k.tuitionArpu)}`, spark: [], cls: "" },
-    { t: "강사인건비율", v: pct(k.instructorRatio), s: "캠퍼스 평균 +5%p 초과 시 경고", spark: [], cls: "" },
+    { t: "객단가", v: manwon(k.arpu), s: "학생 1명당 월 매출", spark: [], cls: "" },
+    { t: "강사인건비율", v: pct(k.instructorRatio), s: "매출 중 강사 급여가 차지하는 비중", spark: [], cls: "" },
   ] : [];
 
   return (
@@ -132,13 +132,14 @@ export function Dashboard({ p }: { p: BoardPayload }) {
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="card">
-          <div className="mb-2 text-sm font-semibold">캠퍼스별 예산 달성률 {p.ytd ? "(YTD)" : ""} · 클릭 = 교차 필터</div>
+          <div className="mb-2 text-sm font-semibold">캠퍼스별 계획 대비 매출 {p.ytd ? "(YTD)" : ""} · 클릭 = 교차 필터</div>
+          <p className="mb-2 text-xs text-slate-500">100% 세로선이 목표입니다. 빨강(95% 미만)은 계획이 빈 곳입니다.</p>
           <AchievementBars data={bars} selected={campusId} onSelect={toggleCampus} />
         </div>
         <div className="card">
-          <div className="mb-2 text-sm font-semibold">달성률 × 영업이익률 (점 크기 = 매출) · 클릭 = 교차 필터</div>
+          <div className="mb-2 text-sm font-semibold">계획 대비 매출 × 이익률 (점 크기 = 매출) · 클릭 = 교차 필터</div>
           <MarginScatter data={scatter} selected={campusId} onSelect={toggleCampus} />
-          <div className="text-xs text-slate-500">왼쪽 아래(달성↓·이익↓)가 우선 점검 구간입니다. 100% 세로선·0% 가로선.</div>
+          <div className="text-xs text-slate-500">왼쪽 아래는 계획도 못 채우고 적자인 캠퍼스입니다.</div>
         </div>
       </div>
       {mk && (
