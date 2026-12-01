@@ -49,6 +49,7 @@ flowchart TD
 |---|---|
 | 비로그인 접근 | `proxy.ts`가 모든 경로를 `/login`으로 보냄. `/api/report`도 `getUser()`로 재확인 (401) |
 | 누구나 가입해서 읽기 | Supabase Auth 회원가입 비활성화, 데모 계정 1개 |
+| 공개 열람 모드 (`PUBLIC_VIEW=true`) | 로그인 없이 화면만 공개. 서버가 읽기 전용으로 조회, AI 호출 없음. 가상 데이터일 때만 사용 |
 | DB 직접 조회·변조 | 전 테이블 RLS 켬. `authenticated`는 SELECT만 허용, 쓰기 정책 없음. `anon`은 권한 회수 |
 | 집계 뷰가 RLS 우회 | 모든 뷰 `security_invoker = on` |
 | 키 노출 | `service_role`, `ANTHROPIC_API_KEY`는 서버 전용 (`server-only`, `NEXT_PUBLIC_` 금지), `.env*`는 커밋 금지 |

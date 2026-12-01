@@ -5,7 +5,7 @@ import { buildInput } from "@/lib/report/input";
 import { verifyNumbers } from "@/lib/report/verify";
 import { templateReport } from "@/lib/report/template";
 import { calls, reports, StoredReport } from "@/lib/report/store";
-import { isSupabase } from "@/lib/supabase/env";
+import { isPublicView, isSupabase } from "@/lib/supabase/env";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -26,7 +26,7 @@ const SYSTEM = `당신은 학원 사업 플래닝팀의 경영 보고서 초안 
 const COLS = "id, ym, content_md, model, numbers_verified, created_at";
 
 export async function GET() {
-  if (!isSupabase()) return NextResponse.json({ reports: [...reports].reverse() });
+  if (!isSupabase() || isPublicView()) return NextResponse.json({ reports: [...reports].reverse() });
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
@@ -37,7 +37,7 @@ export async function GET() {
 export async function POST(req: Request) {
   // DB 모드: 미들웨어에만 의존하지 않고 여기서도 로그인을 확인한다 (401). 로컬 모드는 로그인 없음.
   let userId: string | null = null;
-  if (isSupabase()) {
+  if (isSupabase() && !isPublicView()) {
     const { data: { user } } = await (await supabaseServer()).auth.getUser();
     if (!user) return NextResponse.json({ error: "로그인이 필요합니다." }, { status: 401 });
     userId = user.id;
@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   if (used >= LIMIT) return NextResponse.json({ error: "시간당 5회 제한을 초과했습니다. 잠시 후 다시 시도하세요." }, { status: 429 });
 
   const input = buildInput(ds, ym);
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = isPublicView() ? undefined : process.env.ANTHROPIC_API_KEY; // 공개 열람에서는 AI 호출(비용) 없이 템플릿만
   let md: string, model: string, verified: boolean;
   if (!key) {
     md = templateReport(input); model = "local-template (AI 미사용)"; verified = verifyNumbers(md, input).ok;

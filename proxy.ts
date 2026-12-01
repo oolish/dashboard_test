@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { SUPABASE_ANON, SUPABASE_URL, isSupabase } from "@/lib/supabase/env";
+import { SUPABASE_ANON, SUPABASE_URL, isPublicView, isSupabase } from "@/lib/supabase/env";
 
 /** DB 모드에서 로그인하지 않은 요청을 /login으로 보낸다 (세션 쿠키 갱신 포함). */
 export async function proxy(req: NextRequest) {
-  if (!isSupabase()) return NextResponse.next();
+  if (!isSupabase() || isPublicView()) return NextResponse.next();
   let res = NextResponse.next({ request: req });
   const sb = createServerClient(SUPABASE_URL, SUPABASE_ANON, {
     cookies: {
